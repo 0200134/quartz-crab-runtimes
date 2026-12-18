@@ -7,9 +7,13 @@ components.
 
 `Bytecode_VM` implements a bounded interpreter for the JVM instructions
 `iconst_m1` through `iconst_5`, `bipush`, `iadd`, `isub`, `imul`, and
-`ireturn`. Java `int` operations use 32-bit modular arithmetic. Invalid
-instructions, truncated operands, and stack underflow/overflow are returned as
-explicit execution statuses.
+`ireturn`, with `sipush` also available. Java `int` operations use 32-bit
+modular arithmetic. Invalid instructions, truncated operands, and stack
+underflow/overflow are returned as explicit execution statuses.
+
+`Bytecode_Verifier` performs bounded structural verification before execution:
+it checks supported instruction encodings, operand truncation, stack depth,
+branch targets, and fall-through edges for integer branches and `goto`.
 
 This is a small, independently written subset based on JVM instruction
 semantics; it is not a full OpenJDK/HotSpot port. It does not parse class files,

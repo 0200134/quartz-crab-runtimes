@@ -15,6 +15,8 @@ package body Bytecode_VM is
       Continue : Boolean := True;
       Opcode   : Byte;
       Value    : Java_Int;
+      B1      : Byte;
+      B2      : Byte;
    begin
       Status := Invalid_Program;
       Result := 0;
@@ -48,6 +50,25 @@ package body Bytecode_VM is
                   end if;
                   PC := PC + 1;
                   SP := SP + 1;
+                  Stack (SP) := Value;
+               end if;
+
+            when 16#11# =>
+               if PC + 1 > Length then
+                  Status := Invalid_Program;
+                  Continue := False;
+               elsif SP = Max_Stack_Depth then
+                  Status := Stack_Overflow;
+                  Continue := False;
+               else
+                  B1 := Code (PC);
+                  B2 := Code (PC + 1);
+                  PC := PC + 2;
+                  SP := SP + 1;
+                  Value := Java_Int (B1) * 256 + Java_Int (B2);
+                  if Value >= 16#8000# then
+                     Value := Value - 65536;
+                  end if;
                   Stack (SP) := Value;
                end if;
 
