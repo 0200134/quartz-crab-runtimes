@@ -5,19 +5,41 @@ components.
 
 ## Bytecode interpreter subset
 
-`Bytecode_VM` implements a bounded interpreter for the JVM instructions
-`iconst_m1` through `iconst_5`, `bipush`, `iadd`, `isub`, `imul`, and
-`ireturn`. Java `int` operations use 32-bit modular arithmetic. Invalid
-instructions, truncated operands, and stack underflow/overflow are returned as
+`Bytecode_VM.Execute` implements the basic integer instruction subset.
+`Bytecode_VM.Execute_Methods` adds bounded method frames, integer local
+variables (`iload`, `istore`, and their `_0` through `_3` forms), `invokestatic`,
+`ireturn`, and void `return`. Method arguments are copied into locals in order;
+each call has an independent operand stack and locals. The method table is a
+small test/runtime model, not a JVM class-file constant pool; the `invokestatic`
+operand is treated as a one-based method-table identifier.
+
+The call stack, operand stacks, local-variable arrays, program lengths, and
+method table have fixed limits. Java `int` arithmetic uses 32-bit modular
+arithmetic. Invalid instructions, missing methods, invalid local indices,
+truncated operands, return mismatches, and stack/frame overflows produce
 explicit execution statuses.
 
+`Bytecode_Verifier` performs bounded structural verification before execution:
+it checks supported instruction encodings, operand truncation, stack depth,
+branch targets, and fall-through edges for integer branches and `goto`.
+The verifier has not yet been extended to method calls or local-variable
+instructions; those are guarded by the runtime checks in `Execute_Methods`.
+
+`Class_File_Reader.Parse_Constant_Pool` reads the class-file magic, version, and
+bounded constant pool (up to 4 KiB input and 127 entries). It checks supported
+entry references and the two-slot encoding for `long`/`double` constants, then
+returns the offset where class access flags begin. UTF-8 bytes are retained as
+raw slices; modified UTF-8 decoding, fields, methods, attributes, and class
+loading into executable VM methods are not implemented yet.
+
 This is a small, independently written subset based on JVM instruction
-semantics; it is not a full OpenJDK/HotSpot port. It does not parse class files,
-verify stack-map frames, or implement control flow, method calls, exceptions,
-or garbage collection.
+semantics; it is not a full OpenJDK/HotSpot port. It does not verify stack-map
+frames or implement instance calls, exceptions, or garbage collection.
 
 The opcode definitions and stack effects were cross-checked against the
 [OpenJDK HotSpot bytecode table](https://github.com/openjdk/jdk/blob/master/src/hotspot/share/interpreter/bytecodes.cpp).
+The class-file structure follows the parser's constant-pool layout in
+[OpenJDK HotSpot](https://github.com/openjdk/jdk/blob/master/src/hotspot/share/classfile/classFileParser.cpp).
 
 Build and run the test program with GNAT:
 
