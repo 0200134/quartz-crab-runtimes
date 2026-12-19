@@ -2,6 +2,8 @@ with Bytecode_VM;
 with Bytecode_Verifier;
 with Class_File_Reader;
 with Ada.Text_IO;
+with Interfaces.C;
+with Quartz_C_API;
 
 procedure Test_Bytecode_VM is
    use Bytecode_VM;
@@ -16,6 +18,10 @@ procedure Test_Bytecode_VM is
    Class_Image : Class_File_Bytes := [others => 0];
    Parsed_CP : Parsed_Constant_Pool;
    Class_Status : Parse_Status;
+   C_Code : Quartz_C_API.Byte_Array := [others => 0];
+   C_Result : aliased Interfaces.C.int := 0;
+   C_Status : Interfaces.C.int;
+   use type Interfaces.C.int;
 
    procedure Check
      (Length           : Program_Length;
@@ -266,6 +272,16 @@ begin
    Class_Image (7 .. 8) := [0, 61];
    Class_Image (9 .. 10) := [0, 129];
    Check_Class_File (19, Unsupported_Constant_Pool_Size);
+
+   C_Code (0 .. 1) := [16#02#, 16#AC#];
+   C_Status := Quartz_C_API.Execute (C_Code, 2, C_Result'Access);
+   if C_Status /= 0 or else C_Result /= -1 then
+      raise Program_Error with "C interface signed result failed";
+   end if;
+   C_Status := Quartz_C_API.Execute (C_Code, 257, C_Result'Access);
+   if C_Status /= 100 then
+      raise Program_Error with "C interface length limit failed";
+   end if;
 
    Put_Line ("Bytecode_VM tests passed");
 end Test_Bytecode_VM;
