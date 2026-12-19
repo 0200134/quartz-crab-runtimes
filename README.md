@@ -53,3 +53,11 @@ Run SPARK flow and proof checks with:
 ```sh
 gnatprove -P bytecode_vm.gpr --mode=prove
 ```
+
+## Optional JNI bridge
+
+On Linux, `make jni` builds `lib/libquartz_jni.so` and `lib/libquartz_core.so`
+using GNAT, GPRbuild, a C compiler and the JDK at `JAVA_HOME`. The bridge
+supports the bounded, single-method `Execute` integer-bytecode subset only; it
+does not execute class files or provide a sandbox. The Java API in
+`0200134/jesus-snoak` loads it explicitly via `java.library.path`.
